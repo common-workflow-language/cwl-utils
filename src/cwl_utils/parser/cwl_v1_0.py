@@ -27,21 +27,21 @@ else:
 import schema_salad.metaschema
 
 import copy
-from collections.abc import MutableSequence, Sequence, MutableMapping
+from collections.abc import MutableMapping, MutableSequence, Sequence
 from io import StringIO
 from itertools import chain
-from typing import Any, Final, cast, Generic
+from typing import Any, Final, Generic, cast
 from urllib.parse import urldefrag, urlsplit, urlunsplit
 
 from ruamel.yaml.comments import CommentedMap
 
-from schema_salad.exceptions import ValidationException, SchemaSaladException
+from schema_salad.exceptions import SchemaSaladException, ValidationException
 from schema_salad.runtime import (
+    Loader,
     LoadingOptions,
+    SaveableType,
     convert_typing,
     extract_type,
-    SaveableType,
-    Loader,
 )
 from schema_salad.sourceline import SourceLine, add_lc_filename
 from schema_salad.utils import yaml_no_ts  # requires schema-salad v8.2+
@@ -364,7 +364,10 @@ class _UnionLoader(Loader):
             try:
                 return t.load(doc, baseuri, loadingOptions, docRoot=docRoot, lc=lc)
             except ValidationException as e:
-                if isinstance(t, _ArrayLoader) and len(self.alternates) > 1:
+                if len(self.alternates) > 1 and isinstance(t, _ArrayLoader) != (
+                    isinstance(doc, list)
+                    and any(isinstance(a, _ArrayLoader) for a in self.alternates)
+                ):
                     continue
                 if isinstance(doc, (CommentedMap, dict)):
                     if "class" in doc:
@@ -20580,22 +20583,22 @@ array_of_OutputParameterLoader: Final = _ArrayLoader(OutputParameterLoader)
 idmap_outputs_array_of_OutputParameterLoader: Final = _IdMapLoader(
     array_of_OutputParameterLoader, "id", "type"
 )
-union_of_SoftwareRequirementLoader_or_DockerRequirementLoader_or_ResourceRequirementLoader_or_SubworkflowFeatureRequirementLoader_or_ScatterFeatureRequirementLoader_or_StepInputExpressionRequirementLoader_or_InitialWorkDirRequirementLoader_or_ShellCommandRequirementLoader_or_MultipleInputFeatureRequirementLoader_or_SchemaDefRequirementLoader_or_EnvVarRequirementLoader_or_InlineJavascriptRequirementLoader: (
+union_of_ShellCommandRequirementLoader_or_InlineJavascriptRequirementLoader_or_StepInputExpressionRequirementLoader_or_SchemaDefRequirementLoader_or_EnvVarRequirementLoader_or_SoftwareRequirementLoader_or_ScatterFeatureRequirementLoader_or_InitialWorkDirRequirementLoader_or_ResourceRequirementLoader_or_DockerRequirementLoader_or_SubworkflowFeatureRequirementLoader_or_MultipleInputFeatureRequirementLoader: (
     Final
 ) = _UnionLoader(
     (
-        SoftwareRequirementLoader,
-        DockerRequirementLoader,
-        ResourceRequirementLoader,
-        SubworkflowFeatureRequirementLoader,
-        ScatterFeatureRequirementLoader,
-        StepInputExpressionRequirementLoader,
-        InitialWorkDirRequirementLoader,
         ShellCommandRequirementLoader,
-        MultipleInputFeatureRequirementLoader,
+        InlineJavascriptRequirementLoader,
+        StepInputExpressionRequirementLoader,
         SchemaDefRequirementLoader,
         EnvVarRequirementLoader,
-        InlineJavascriptRequirementLoader,
+        SoftwareRequirementLoader,
+        ScatterFeatureRequirementLoader,
+        InitialWorkDirRequirementLoader,
+        ResourceRequirementLoader,
+        DockerRequirementLoader,
+        SubworkflowFeatureRequirementLoader,
+        MultipleInputFeatureRequirementLoader,
     )
 )
 array_of_ProcessRequirementProxyLoader: Final = _ArrayLoader(
@@ -20663,13 +20666,13 @@ SchemaDefRequirement_classLoader: Final = _EnumLoader(
 uri_SchemaDefRequirement_classLoader_False_True_None_None: Final = _URILoader(
     SchemaDefRequirement_classLoader, False, True, None, None
 )
-union_of_InputRecordSchemaLoader_or_InputEnumSchemaLoader_or_InputArraySchemaLoader: (
+union_of_InputRecordSchemaLoader_or_InputArraySchemaLoader_or_InputEnumSchemaLoader: (
     Final
 ) = _UnionLoader(
     (
         InputRecordSchemaLoader,
-        InputEnumSchemaLoader,
         InputArraySchemaLoader,
+        InputEnumSchemaLoader,
     )
 )
 array_of_InputSchemaProxyLoader: Final = _ArrayLoader(InputSchemaProxyLoader)
@@ -20986,12 +20989,12 @@ union_of_None_type_or_array_of_Any_type: Final = _UnionLoader(
 idmap_hints_union_of_None_type_or_array_of_Any_type: Final = _IdMapLoader(
     union_of_None_type_or_array_of_Any_type, "class", "None"
 )
-union_of_ExpressionToolLoader_or_WorkflowLoader_or_CommandLineToolLoader: Final = (
+union_of_WorkflowLoader_or_CommandLineToolLoader_or_ExpressionToolLoader: Final = (
     _UnionLoader(
         (
-            ExpressionToolLoader,
             WorkflowLoader,
             CommandLineToolLoader,
+            ExpressionToolLoader,
         )
     )
 )
@@ -21088,10 +21091,10 @@ _loaders.update({
     "ParameterLoader": None,
     "InputBindingLoader": CommandLineBindingLoader,
     "OutputBindingLoader": CommandOutputBindingLoader,
-    "InputSchemaLoader": union_of_InputRecordSchemaLoader_or_InputEnumSchemaLoader_or_InputArraySchemaLoader,
+    "InputSchemaLoader": union_of_InputRecordSchemaLoader_or_InputArraySchemaLoader_or_InputEnumSchemaLoader,
     "OutputSchemaLoader": None,
-    "ProcessRequirementLoader": union_of_SoftwareRequirementLoader_or_DockerRequirementLoader_or_ResourceRequirementLoader_or_SubworkflowFeatureRequirementLoader_or_ScatterFeatureRequirementLoader_or_StepInputExpressionRequirementLoader_or_InitialWorkDirRequirementLoader_or_ShellCommandRequirementLoader_or_MultipleInputFeatureRequirementLoader_or_SchemaDefRequirementLoader_or_EnvVarRequirementLoader_or_InlineJavascriptRequirementLoader,
-    "ProcessLoader": union_of_ExpressionToolLoader_or_WorkflowLoader_or_CommandLineToolLoader,
+    "ProcessRequirementLoader": union_of_ShellCommandRequirementLoader_or_InlineJavascriptRequirementLoader_or_StepInputExpressionRequirementLoader_or_SchemaDefRequirementLoader_or_EnvVarRequirementLoader_or_SoftwareRequirementLoader_or_ScatterFeatureRequirementLoader_or_InitialWorkDirRequirementLoader_or_ResourceRequirementLoader_or_DockerRequirementLoader_or_SubworkflowFeatureRequirementLoader_or_MultipleInputFeatureRequirementLoader,
+    "ProcessLoader": union_of_WorkflowLoader_or_CommandLineToolLoader_or_ExpressionToolLoader,
     "SinkLoader": None,
 })
 
