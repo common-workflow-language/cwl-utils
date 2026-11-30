@@ -5,7 +5,7 @@ CWL file formats utilities.
 For more information, please visit https://www.commonwl.org/user_guide/16-file-formats/
 """
 
-from rdflib import OWL, RDFS, Graph, URIRef
+from rdflib import Node, OWL, RDFS, Graph, URIRef
 from schema_salad.exceptions import ValidationException
 from schema_salad.utils import aslist, json_dumps
 
@@ -13,10 +13,10 @@ from cwl_utils.types import CWLFileType
 
 
 def formatSubclassOf(
-    fmt: str, cls: str, ontology: Graph | None, visited: set[str]
+    fmt: str | Node, cls: str, ontology: Graph | None, visited: set[str | Node]
 ) -> bool:
     """Determine if `fmt` is a subclass of `cls`."""
-    if URIRef(fmt) == URIRef(cls):
+    if URIRef(str(fmt)) == URIRef(cls):
         return True
 
     if ontology is None:
@@ -27,7 +27,7 @@ def formatSubclassOf(
 
     visited.add(fmt)
 
-    uriRefFmt = URIRef(fmt)
+    uriRefFmt = URIRef(str(fmt))
 
     for _s, _p, o in ontology.triples((uriRefFmt, RDFS.subClassOf, None)):
         # Find parent classes of `fmt` and search upward
