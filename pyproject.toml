@@ -35,7 +35,7 @@ dynamic = ["version"]
 dependencies = [
     "cwl-upgrader >= 1.2.3",
     "packaging",
-    "rdflib",
+    "rdflib > 7",
     "requests",
     "schema-salad >= 8.10.20260810193251,<9",
     "ruamel.yaml >= 0.17.6, < 0.20",
