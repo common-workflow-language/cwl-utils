@@ -190,7 +190,7 @@ Development
 Regenerate parsers
 ~~~~~~~~~~~~~~~~~~
 
-To regenerate install the ``schema_salad`` package and run:
+To regenerate install the ``schema_salad`` package and run `make regen_parsers`:
 
 ``cwl_utils/parser/cwl_v1_0.py`` was created via
 ``schema-salad-tool --codegen python https://github.com/common-workflow-language/common-workflow-language/raw/codegen/v1.0/extensions.yml --codegen-parser-info "org.w3id.cwl.v1_0" > cwl_utils/parser/cwl_v1_0.py``
