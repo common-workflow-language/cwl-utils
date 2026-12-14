@@ -55,9 +55,9 @@ jobs:
       - name: install dev libraries
         run: sudo apt-get install -y libxml2-dev libxslt-dev
 
-      - name: Upgrade setuptools and install tox
+      - name: Upgrade/install pip, build, wheel, tox
         run: |
-          pip install -U pip setuptools wheel
+          pip install -U pip build wheel
           pip install 'tox>=4' tox-gh-actions
 
       - name: MyPy cache
@@ -65,6 +65,51 @@ jobs:
         with:
           path: .mypy_cache/${{ env.py-semver }}
           key: mypy-${{ env.py-semver }}
+
+      - name: Test with tox
+        run: tox
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          fail_ci_if_error: false
+          # Work around https://github.com/codecov/codecov-action/issues/1876
+          use_pypi: ${{ env.py-semver != '15' }}
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  macos-tox:
+    name: CI tests via Tox on macos
+
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            tox.ini
+
+      - name: Install quickjs
+        run: brew install quickjs
+
+      - name: Upgrade/install pip, build, wheel, tox
+        run: |
+          pip install -U pip build wheel
+          pip install 'tox>=4' tox-gh-actions
+
+      - name: MyPy cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .mypy_cache
+          key: mypy-macos-latest
 
       - name: Test with tox
         run: tox
@@ -103,9 +148,9 @@ jobs:
           python-version: ${{ env.py-semver }}
           cache: pip
 
-      - name: Upgrade setuptools and install tox
+      - name: Upgrade/install pip, build, wheel, tox
         run: |
-          pip install -U pip setuptools wheel
+          pip install -U pip build wheel
           pip install 'tox>=4' tox-gh-actions
 
       - if: ${{ matrix.step == 'pydocstyle' && github.event_name == 'pull_request'}}
@@ -152,7 +197,7 @@ jobs:
 
       - name: Install packages
         run: |
-          pip install -U pip setuptools wheel
+          pip install -U pip build wheel
           pip install virtualenv
 
       - name: Release test
